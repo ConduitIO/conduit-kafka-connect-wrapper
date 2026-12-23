@@ -5,13 +5,8 @@ on:
   pull_request:
     types: [ opened, synchronize, reopened ]
 jobs:
-  # Unit tests and the Sonar analysis is done in a single job
-  # because SonarCloud requires the test coverage report,
-  # which is generated after unit tests are executed.
-  # It's possible to do it in separate jobs (so it appears a bit prettier in the PR checks),
-  # but that requires the jobs to share the report (which can be done, but doesn't pay out).
-  test-analyze:
-    name: Test and analyze code
+  test:
+    name: Unit tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -38,20 +33,13 @@ jobs:
         # and install to the local Maven repo.
         run: mvn install:install-file -Dfile=libs/jdbc-connector-for-apache-kafka-6.8.0.jar -DgroupId=io.aiven -DartifactId=jdbc-connector-for-apache-kafka -Dversion=6.8.0 -Dpackaging=jar
 
-      - name: Test and analyze
-        env:
-          # Managed through https://sonarcloud.io/account/security/
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Needed to get PR information, if any
-        # Skipping the tests as they have already been run above
+      - name: Unit tests
         # -B (batch mode) to suppress progress (pollutes logs)
         # -DskipITs to skip integration tests (they are run in a separate job)
-        # -Pcoverage to use a Maven profile, which generates a test coverage report
-        run: mvn -B -DskipITs -Pcoverage verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.host.url=https://sonarcloud.io -Dsonar.organization=conduitio -Dsonar.projectKey=conduit-kafka-connect-wrapper -Dsonar.login="$SONAR_TOKEN"
+        run: mvn -B -DskipITs verify
 
   integration-tests:
-    # Run separately, because they do not affect the code analysis,
-    # and because it will help get the unit tests and SonarCloud results sooner.
+    # Run separately, so the unit test results come back sooner.
     name: Integration tests
     runs-on: ubuntu-latest
     steps:
