@@ -15,7 +15,7 @@
         <grpc.version>1.71.0</grpc.version>
         <protobuf.version>4.29.3</protobuf.version>
         <protoc.version>3.19.2</protoc.version>
-        <kafka.version>3.9.0</kafka.version>
+        <kafka.version>4.4.0</kafka.version>
         <mockito.version>5.16.1</mockito.version>
         <junit.version>5.12.1</junit.version>
         <logback.version>1.5.17</logback.version>
